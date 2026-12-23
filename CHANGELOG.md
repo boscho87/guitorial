@@ -1,3 +1,10 @@
+## [1.33.4](https://github.com/boscho87/guitorial/compare/v1.33.3...v1.33.4) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** update dependency doctrine/orm to v3.8.0 ([#11](https://github.com/boscho87/guitorial/issues/11)) ([dbc303d](https://github.com/boscho87/guitorial/commit/dbc303dc3814d0c4367ca4d7a0e24248baff4f6b))
+
 ## [1.33.3](https://github.com/boscho87/guitorial/compare/v1.33.2...v1.33.3) (2026-12-23)
 
 
