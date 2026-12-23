@@ -1,3 +1,10 @@
+## [1.33.1](https://github.com/boscho87/guitorial/compare/v1.33.0...v1.33.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** update dependency doctrine/doctrine-bundle to v2.19.4 ([#8](https://github.com/boscho87/guitorial/issues/8)) ([1c2904d](https://github.com/boscho87/guitorial/commit/1c2904d4d0a6b65cf7a6985dbccabc8d0112da32))
+
 # [1.33.0](https://github.com/boscho87/guitorial/compare/v1.32.1...v1.33.0) (2026-11-25)
 
 
