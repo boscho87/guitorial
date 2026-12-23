@@ -1,3 +1,10 @@
+## [1.33.2](https://github.com/boscho87/guitorial/compare/v1.33.1...v1.33.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** update dependency knpuniversity/oauth2-client-bundle to v2.20.4 ([#9](https://github.com/boscho87/guitorial/issues/9)) ([53b637c](https://github.com/boscho87/guitorial/commit/53b637c203181df239e2680417f804cf0bf10bf7))
+
 ## [1.33.1](https://github.com/boscho87/guitorial/compare/v1.33.0...v1.33.1) (2026-12-23)
 
 
