@@ -1,3 +1,10 @@
+## [1.33.6](https://github.com/boscho87/guitorial/compare/v1.33.5...v1.33.6) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** Symfony 8.2, doctrine-bundle 3, doctrine-migrations-bundle 4, stimulus-bundle/ux-turbo 3 ([#20](https://github.com/boscho87/guitorial/issues/20)) ([fdbe108](https://github.com/boscho87/guitorial/commit/fdbe1083f13b23397be708e60294afe82bafc22d))
+
 ## [1.33.5](https://github.com/boscho87/guitorial/compare/v1.33.4...v1.33.5) (2026-12-23)
 
 
