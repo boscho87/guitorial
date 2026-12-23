@@ -1,3 +1,9 @@
+# [1.35.0](https://github.com/boscho87/guitorial/compare/v1.34.1...v1.35.0) (2026-12-23)
+
+### Features
+
+* **history:** Filter, Sortierung, aufgeräumte Werkzeugleiste und feinere Effekte ([#24](https://github.com/boscho87/guitorial/issues/24)) ([779d496](https://github.com/boscho87/guitorial/commit/779d496fb6d46e3aa600f40548cd3e1418d9d3ef))
+
 ## [1.34.1](https://github.com/boscho87/guitorial/compare/v1.34.0...v1.34.1) (2026-12-23)
 
 ### Bug Fixes
