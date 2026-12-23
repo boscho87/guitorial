@@ -10,7 +10,7 @@ RUN ln -sf /usr/sbin/php-fpm8.5 /usr/sbin/php-fpm
 RUN apk add icu-dev bash
 RUN docker-php-ext-configure intl && docker-php-ext-install intl
 RUN docker-php-ext-install pdo pdo_mysql
-RUN docker-php-ext-install opcache
+# opcache is built into PHP since 8.5 - no docker-php-ext-install needed
 # phpoffice/phpspreadsheet requires both
 RUN apk add libpng-dev libzip-dev && docker-php-ext-install gd zip
 RUN apk add --update --no-cache --virtual .build-dependencies $PHPIZE_DEPS \
@@ -81,7 +81,10 @@ RUN update-alternatives --install /usr/bin/php php /usr/bin/php8.5 85 \
  && update-alternatives --install /usr/sbin/php-fpm php-fpm /usr/sbin/php-fpm8.5 85 \
  && update-alternatives --set php-fpm /usr/sbin/php-fpm8.5
 
-RUN usermod -u ${USER_ID} www-data \
+# The 8.5 image (newer Ubuntu) ships a default "ubuntu" user on UID 1000,
+# which would collide with the usermod below.
+RUN if id ubuntu >/dev/null 2>&1; then userdel ubuntu; fi \
+    && usermod -u ${USER_ID} www-data \
     && touch /run/php-fpm.pid \
     && chown www-data:www-data /run/php-fpm.pid
 USER www-data
