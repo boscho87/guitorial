@@ -8,6 +8,8 @@
   "constraints": {
     "php": "8.3.*"
   },
+  "platformAutomerge": false,
+  "automergeStrategy": "squash",
   "packageRules": [
     {
       "description": "Neue Composer-/npm-Releases erst nach 3 Tagen vorschlagen - kaputte oder kompromittierte Releases werden meist in dieser Zeit zurückgezogen",
@@ -63,6 +65,24 @@
       "matchPackageNames": ["php", "phpdockerio/php", "mysql"],
       "matchUpdateTypes": ["major", "minor", "patch"],
       "enabled": false
+    },
+    {
+      "description": "Automerge (nach grüner CI inkl. Smoke-Test): Docker-Digests - nur lokal/CI, kein Release",
+      "matchManagers": ["dockerfile", "docker-compose"],
+      "automerge": true
+    },
+    {
+      "description": "Automerge: npm Patch/Minor - alles devDependencies, chore, kein Release",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["patch", "minor"],
+      "automerge": true
+    },
+    {
+      "description": "Automerge: Composer-Dev-Pakete (phpunit usw.) Patch - chore, kein Release",
+      "matchManagers": ["composer"],
+      "matchDepTypes": ["require-dev"],
+      "matchUpdateTypes": ["patch"],
+      "automerge": true
     }
   ]
 }
