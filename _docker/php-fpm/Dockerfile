@@ -1,12 +1,12 @@
 FROM composer:lts@sha256:e27f788e74d2233af99d51b8ef9a086ab6158890d63102e6696db165e0d36403 as composer
 
-FROM php:8.3-fpm-alpine@sha256:2034c02a428d1d63db405617ee61a5c2d8562fbecd4b05782c6324c87f2d2939 AS prod
+FROM php:8.5-fpm-alpine AS prod
 RUN echo 'prod stage'
 WORKDIR "/application"
 COPY --from=composer /usr/bin/composer /usr/bin/composer
 
-RUN ln -sf /usr/bin/php8.3 /usr/bin/php
-RUN ln -sf /usr/sbin/php-fpm8.3 /usr/sbin/php-fpm
+RUN ln -sf /usr/bin/php8.5 /usr/bin/php
+RUN ln -sf /usr/sbin/php-fpm8.5 /usr/sbin/php-fpm
 RUN apk add icu-dev bash
 RUN docker-php-ext-configure intl && docker-php-ext-install intl
 RUN docker-php-ext-install pdo pdo_mysql
@@ -52,7 +52,7 @@ EXPOSE 80
 USER www-data
 ENTRYPOINT ["/etc/entrypoint.sh"]
 
-FROM phpdockerio/php:8.3-fpm@sha256:34578c07f24673891838aaf133cfa8f815937aaab6acce7abf5a5994531646bb AS dev
+FROM phpdockerio/php:8.5-fpm AS dev
 WORKDIR /application
 
 ARG USER_ID=1000
@@ -63,11 +63,11 @@ RUN apt-get update \
       git \
       curl \
       ca-certificates \
-      php8.3-bz2 \
-      php8.3-mysql \
-      php8.3-intl \
-      php8.3-xdebug \
-      php8.3-gd \
+      php8.5-bz2 \
+      php8.5-mysql \
+      php8.5-intl \
+      php8.5-xdebug \
+      php8.5-gd \
  && rm -rf /var/lib/apt/lists/*
 
 # Node is only needed to build the Tailwind/DaisyUI stylesheet - AssetMapper
@@ -76,10 +76,10 @@ RUN curl -fsSL https://deb.nodesource.com/setup_lts.x | bash - \
  && apt-get install -y --no-install-recommends nodejs \
  && rm -rf /var/lib/apt/lists/*
 
-RUN update-alternatives --install /usr/bin/php php /usr/bin/php8.3 83 \
- && update-alternatives --set php /usr/bin/php8.3 \
- && update-alternatives --install /usr/sbin/php-fpm php-fpm /usr/sbin/php-fpm8.3 83 \
- && update-alternatives --set php-fpm /usr/sbin/php-fpm8.3
+RUN update-alternatives --install /usr/bin/php php /usr/bin/php8.5 85 \
+ && update-alternatives --set php /usr/bin/php8.5 \
+ && update-alternatives --install /usr/sbin/php-fpm php-fpm /usr/sbin/php-fpm8.5 85 \
+ && update-alternatives --set php-fpm /usr/sbin/php-fpm8.5
 
 RUN usermod -u ${USER_ID} www-data \
     && touch /run/php-fpm.pid \
