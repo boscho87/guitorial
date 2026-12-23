@@ -1,6 +1,6 @@
 FROM composer:lts@sha256:e27f788e74d2233af99d51b8ef9a086ab6158890d63102e6696db165e0d36403 as composer
 
-FROM php:8.5-fpm-alpine AS prod
+FROM php:8.5-fpm-alpine@sha256:5773ad51c021843cfb14c27c52b65ac090eb246ff49e46431379dee1b4cefe9c AS prod
 RUN echo 'prod stage'
 WORKDIR "/application"
 COPY --from=composer /usr/bin/composer /usr/bin/composer
@@ -52,7 +52,7 @@ EXPOSE 80
 USER www-data
 ENTRYPOINT ["/etc/entrypoint.sh"]
 
-FROM phpdockerio/php:8.5-fpm AS dev
+FROM phpdockerio/php:8.5-fpm@sha256:fdf3a69df99bdaa8194bb97aa138c04dcf282f28793fb72f0ecea77e6177fd6e AS dev
 WORKDIR /application
 
 ARG USER_ID=1000
