@@ -176,9 +176,4 @@ class User implements UserInterface
     {
         return $this->email;
     }
-
-    public function eraseCredentials(): void
-    {
-        // No password/credentials stored - nothing to erase.
-    }
 }
