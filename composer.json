@@ -83,7 +83,7 @@
         }
     },
     "require-dev": {
-        "phpunit/phpunit": "^12.5",
+        "phpunit/phpunit": "^13.0",
         "symfony/maker-bundle": "^1.67",
         "symfony/web-profiler-bundle": "7.4.*"
     }
