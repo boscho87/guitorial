@@ -17,4 +17,17 @@ class RoutineItemRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, RoutineItem::class);
     }
+
+    /**
+     * @return array<int, true> ids of exercises that sit in at least one routine, any visitor
+     */
+    public function exerciseIdsInAnyRoutine(): array
+    {
+        $ids = $this->createQueryBuilder('ri')
+            ->select('DISTINCT IDENTITY(ri.exercise) AS exerciseId')
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return array_fill_keys(array_map('intval', $ids), true);
+    }
 }

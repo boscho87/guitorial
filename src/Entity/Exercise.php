@@ -68,6 +68,14 @@ class Exercise
     private ?\DateTimeImmutable $deactivatedAt = null;
 
     /**
+     * Restarts the staleness clock (StaleExercisePolicy::referenceDate()) -
+     * without it a manually reactivated exercise was deactivated again the
+     * very same evening, its last practice still being just as old.
+     */
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $reactivatedAt = null;
+
+    /**
      * Manual "pin to the top of Heute" flag, toggled from the exercise's
      * own setup page - unrelated to ExercisePrioritizer's algorithmic
      * recommended-order cookie (profile setting): this one is a deliberate,
@@ -190,9 +198,15 @@ class Exercise
         $this->deactivatedAt = $today;
     }
 
-    public function reactivateFromStaleness(): void
+    public function reactivateFromStaleness(\DateTimeImmutable $today): void
     {
         $this->deactivatedAt = null;
+        $this->reactivatedAt = $today;
+    }
+
+    public function getReactivatedAt(): ?\DateTimeImmutable
+    {
+        return $this->reactivatedAt;
     }
 
     public function isPrioritized(): bool
