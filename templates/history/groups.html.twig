@@ -5,13 +5,16 @@
 {% block title %}{{ 'history.groups_page.title'|trans }} – Guitorial{% endblock %}
 
 {% block body %}
-    <a href="{{ path('history_index') }}" class="inline-flex items-center gap-1 text-sm text-base-content/70 hover:text-primary">
+    <a href="{{ path('training_index') }}" class="inline-flex items-center gap-1 text-sm text-base-content/70 hover:text-primary">
         {{ icons.icon('back') }}
-        {{ 'history.title'|trans }}
+        {{ 'nav.back_home'|trans }}
     </a>
 
     <h1 class="font-display mt-3 text-2xl font-semibold sm:text-3xl">{{ 'history.groups_page.title'|trans }}</h1>
     <p class="mt-2 text-base-content/70">{{ 'history.groups_page.intro'|trans }}</p>
+
+    {{ include('diary/_area_nav.html.twig', {active: 'history'}) }}
+    <div>{{ include('history/_view_tabs.html.twig', {active: 'groups'}) }}</div>
 
     {% if rows is empty %}
         <p class="mt-10 text-sm text-base-content/60">{{ 'history.groups_page.empty'|trans }}</p>

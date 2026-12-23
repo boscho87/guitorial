@@ -6,7 +6,9 @@ namespace App\Controller;
 
 use App\Domain\Diary\ExerciseGroupProvisioner;
 use App\Domain\Diary\RoutineProvisioner;
+use App\Domain\History\HistoryFilter;
 use App\Domain\History\HistoryGroupStatsBuilder;
+use App\Domain\History\HistoryQuery;
 use App\Domain\History\HistoryStatsBuilder;
 use App\Domain\Quiz\ToolRegistry;
 use App\Entity\Exercise;
@@ -37,51 +39,59 @@ final class HistoryController extends AbstractController
         private readonly HistoryGroupStatsBuilder $groupStatsBuilder,
         private readonly ExerciseGroupProvisioner $groupProvisioner,
         private readonly RoutineProvisioner $routineProvisioner,
+        private readonly HistoryQuery $historyQuery,
     ) {
     }
 
     #[Route('/verlauf', name: 'history_index', methods: ['GET'])]
-    public function index(Request $request, PracticeSessionRepository $sessions): Response
+    public function index(Request $request): Response
     {
         $visitorId = $this->requireVisitorId($request);
+        $filter = HistoryFilter::fromQuery($request->query->all());
+        $result = $this->historyQuery->run($visitorId, $filter);
 
-        // Stats/chart cover a fixed recent window regardless of which table
-        // page is being viewed - paginating the table must not change them.
-        $statsWindow = $visitorId !== '' ? $sessions->forVisitor($visitorId, self::STATS_WINDOW) : [];
+        // The streak is about practicing at all, not about the filtered slice -
+        // "7 days streak" would be misleading if it only counted one tool.
+        $overall = $this->statsBuilder->build($result['all'], $this->streakGraceDays());
+        $stats = $filter->isActive() ? $this->statsBuilder->build($result['filtered'], $this->streakGraceDays()) : $overall;
+        $stats['currentStreak'] = $overall['currentStreak'];
 
-        $totalSessions = $visitorId !== '' ? $sessions->countForVisitor($visitorId) : 0;
-        $totalPages = max(1, (int) ceil($totalSessions / self::PAGE_SIZE));
+        $total = count($result['filtered']);
+        $totalPages = max(1, (int) ceil($total / self::PAGE_SIZE));
         $page = max(1, min($totalPages, (int) $request->query->get('seite', 1)));
-        $pageSessions = $visitorId !== ''
-            ? $sessions->forVisitorPage($visitorId, ($page - 1) * self::PAGE_SIZE, self::PAGE_SIZE)
-            : [];
+        $offset = ($page - 1) * self::PAGE_SIZE;
 
-        $rows = array_map(function ($session) {
-            $title = $this->resolveTitle($session);
-
-            return [
-                'id' => $session->getId(),
-                'title' => $title,
-                'toolId' => $session->getTool(),
-                'status' => $session->getStatus(),
-                'startedAt' => $session->getStartedAt(),
-                'finishedAt' => $session->getFinishedAt(),
-                'questionIndex' => $session->getQuestionIndex(),
-                'totalQuestions' => $session->getTotalQuestions(),
-                'correctCount' => $session->getCorrectCount(),
-                'learningState' => $session->getLearningState(),
-                'note' => $session->getNote(),
-                'promotable' => $session->getTool() !== null && $session->getExercise() === null && $session->isFinished(),
-            ];
-        }, $pageSessions);
+        $rows = array_map(fn (PracticeSession $session) => [
+            'id' => $session->getId(),
+            'title' => ($result['titleOf'])($session),
+            'toolId' => $session->getTool(),
+            'status' => $session->getStatus(),
+            'startedAt' => $session->getStartedAt(),
+            'finishedAt' => $session->getFinishedAt(),
+            'questionIndex' => $session->getQuestionIndex(),
+            'totalQuestions' => $session->getTotalQuestions(),
+            'correctCount' => $session->getCorrectCount(),
+            'accuracy' => HistoryFilter::accuracy($session),
+            'learningState' => $session->getLearningState(),
+            'note' => $session->getNote(),
+            'promotable' => $session->getTool() !== null && $session->getExercise() === null && $session->isFinished(),
+        ], array_slice($result['filtered'], $offset, self::PAGE_SIZE));
 
         return $this->render('history/index.html.twig', [
             'sessions' => $rows,
-            'stats' => $this->statsBuilder->build($statsWindow, $this->streakGraceDays()),
+            'hasAnySession' => $result['all'] !== [],
+            'stats' => $stats,
+            'filter' => $filter,
+            'sources' => $result['sources'],
+            'periods' => HistoryFilter::PERIODS,
+            'statuses' => HistoryFilter::STATUSES,
             'page' => $page,
             'totalPages' => $totalPages,
-            'totalSessions' => $totalSessions,
-            'statsWindow' => self::STATS_WINDOW,
+            'total' => $total,
+            'rangeFrom' => $total > 0 ? $offset + 1 : 0,
+            'rangeTo' => min($offset + self::PAGE_SIZE, $total),
+            'windowCapped' => count($result['all']) >= HistoryQuery::WINDOW,
+            'window' => HistoryQuery::WINDOW,
             'csrfIntention' => self::CSRF_INTENTION,
         ]);
     }
@@ -229,27 +239,6 @@ final class HistoryController extends AbstractController
         }
 
         return $current;
-    }
-
-    /**
-     * ToolRegistry::get() only knows the 5 built-in tools and requires a
-     * non-null id - a session created from an exercise/resource (e.g. an
-     * external-link resource practiced via the diary) has no tool at all
-     * (PracticeSession::getTool() is nullable since the exercise-plan
-     * migration), so falls through to the resource's own title instead.
-     */
-    private function resolveTitle(PracticeSession $session): string
-    {
-        $toolId = $session->getTool() ?? $session->getResource()?->getInternalToolId();
-        if ($toolId !== null) {
-            try {
-                return $this->tools->get($toolId)['title'];
-            } catch (\InvalidArgumentException) {
-                return $toolId;
-            }
-        }
-
-        return $session->getResource()?->getExternalTitle() ?? 'history.untitled_session';
     }
 
     private function requireVisitorId(Request $request): string

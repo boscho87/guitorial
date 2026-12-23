@@ -1,9 +1,20 @@
 {% extends 'base.html.twig' %}
+
 {% import '_components/confirm_modal.html.twig' as confirmModal %}
 {% import '_components/icons.html.twig' as icons %}
 
-{% block title %}{{ 'history.title'|trans }} – Guitorial{% endblock %}
+{% macro sortHeader(filter, column, label, extraClass) %}
+    {% import '_components/icons.html.twig' as icons %}
+    {% set active = filter.sort == column %}
+    <th class="{{ extraClass }}" {% if active %}aria-sort="{{ filter.ascending ? 'ascending' : 'descending' }}"{% endif %}>
+        <a href="{{ path('history_index', filter.sortQuery(column)) }}" class="sort-link {{ active ? 'is-active' : '' }}" title="{{ 'history.table.sort'|trans({'%column%': label}) }}">
+            {{ label }}
+            <span class="sort-icon" aria-hidden="true">{{ icons.icon(active ? (filter.ascending ? 'sort-asc' : 'sort-desc') : 'sort') }}</span>
+        </a>
+    </th>
+{% endmacro %}
 
+{% block title %}{{ 'history.title'|trans }} – Guitorial{% endblock %}
 {% block meta_description %}{{ 'history.meta_description'|trans }}{% endblock %}
 
 {% block body %}
@@ -12,154 +23,234 @@
         {{ 'nav.back_home'|trans }}
     </a>
 
-    <div class="mt-3 flex flex-wrap items-start justify-between gap-3">
-        <div>
-            <h1 class="font-display text-2xl font-semibold sm:text-3xl">{{ 'history.title'|trans }}</h1>
-            {% if app.user %}
-                <p class="mt-2 text-base-content/70">{{ 'history.intro_logged_in'|trans({'%email%': app.user.email}) }}</p>
-            {% else %}
-                <p class="mt-2 text-warning">{{ 'history.intro_anonymous'|trans }}</p>
-            {% endif %}
-        </div>
-        <div class="flex shrink-0 items-center gap-2">
-            <a href="{{ path('history_export_xlsx') }}" class="btn btn-outline btn-sm">{{ 'history.export.xlsx'|trans }}</a>
-            <a href="{{ path('history_export_pdf') }}" class="btn btn-outline btn-sm">{{ 'history.export.pdf'|trans }}</a>
-            <a href="{{ path('history_groups') }}" class="btn btn-outline btn-sm">{{ 'history.groups_link'|trans }}</a>
-        </div>
+    <div class="mt-3">
+        <h1 class="font-display text-2xl font-semibold sm:text-3xl">{{ 'history.title'|trans }}</h1>
+        {% if app.user %}
+            <p class="mt-2 text-base-content/70">{{ 'history.intro_logged_in'|trans({'%email%': app.user.email}) }}</p>
+        {% else %}
+            <p class="mt-2 text-warning">{{ 'history.intro_anonymous'|trans }}</p>
+        {% endif %}
     </div>
 
     {{ include('diary/_area_nav.html.twig', {active: 'history'}) }}
 
-    {% if sessions is empty %}
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        {{ include('history/_view_tabs.html.twig', {active: 'overview'}) }}
+
+        {% if hasAnySession %}
+            <div class="flex items-center gap-2" data-controller="confirm-modal">
+                <div class="dropdown dropdown-end">
+                    <div tabindex="0" role="button" class="btn btn-outline btn-sm gap-2" title="{{ 'history.actions.export_hint'|trans }}">
+                        {{ icons.icon('download') }}
+                        {{ 'history.actions.export'|trans }}
+                        <span class="opacity-60">{{ icons.icon('chevron-down') }}</span>
+                    </div>
+                    <ul tabindex="-1" class="dropdown-content menu menu-panel w-56">
+                        <li><a href="{{ path('history_export_xlsx', filter.toQuery) }}" data-turbo="false">{{ icons.icon('sheet') }} {{ 'history.export.xlsx'|trans }}</a></li>
+                        <li><a href="{{ path('history_export_pdf', filter.toQuery) }}" data-turbo="false">{{ icons.icon('file') }} {{ 'history.export.pdf'|trans }}</a></li>
+                    </ul>
+                </div>
+                <div class="dropdown dropdown-end">
+                    <div tabindex="0" role="button" class="btn btn-ghost btn-sm btn-square" aria-label="{{ 'history.actions.more'|trans }}" title="{{ 'history.actions.more'|trans }}">
+                        {{ icons.icon('more') }}
+                    </div>
+                    <ul tabindex="-1" class="dropdown-content menu menu-panel w-64">
+                        <li><button type="button" class="text-error" data-action="confirm-modal#open">{{ icons.icon('trash') }} {{ 'history.delete_all'|trans }}</button></li>
+                    </ul>
+                </div>
+                {{ confirmModal.dialog('history-delete-all', 'history.delete_all_confirm'|trans, 'history.delete_all'|trans) }}
+            </div>
+            <form id="history-delete-all" method="post" action="{{ path('history_delete_all') }}" class="hidden">
+                <input type="hidden" name="_token" value="{{ csrf_token(csrfIntention) }}">
+            </form>
+        {% endif %}
+    </div>
+
+    {% if not hasAnySession %}
         <p class="mt-10 text-sm text-base-content/60">{{ 'history.empty'|trans }}</p>
     {% else %}
-        <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3" data-hint-id="history.stats" data-hint="{{ 'hints.history.stats'|trans }}">
-            <div class="stat-tile">
-                <p class="text-sm text-base-content/70">{{ 'history.stats.rounds_label'|trans }}</p>
-                <p class="mt-1 font-mono text-2xl font-semibold text-primary">{{ stats.totalFinishedRounds }}</p>
-            </div>
-            <div class="stat-tile">
-                <p class="text-sm text-base-content/70">{{ 'history.stats.accuracy_label'|trans }}</p>
-                {% if stats.averageAccuracy is not null %}
-                    <p class="mt-1 font-mono text-2xl font-semibold text-primary">{{ stats.averageAccuracy|round }}&nbsp;%</p>
-                {% else %}
-                    <p class="mt-1 text-sm text-base-content/60">{{ 'history.stats.accuracy_empty'|trans }}</p>
-                {% endif %}
-            </div>
-            <div class="stat-tile">
-                <p class="text-sm text-base-content/70">{{ 'history.stats.streak_label'|trans }}</p>
-                {% if stats.currentStreak > 0 %}
-                    <p class="mt-1 font-mono text-2xl font-semibold text-primary">{{ (stats.currentStreak == 1 ? 'history.stats.streak_value_one' : 'history.stats.streak_value_other')|trans({'%days%': stats.currentStreak}) }}</p>
-                {% else %}
-                    <p class="mt-1 text-sm text-base-content/60">{{ 'history.stats.streak_empty'|trans }}</p>
-                {% endif %}
-            </div>
-        </div>
+        <form method="get" action="{{ path('history_index') }}" class="filter-bar mt-5" data-controller="auto-submit" aria-label="{{ 'history.filter.label'|trans }}">
+            {% set keptQuery = filter.toQuery %}
+            {% if keptQuery.sortierung is defined %}<input type="hidden" name="sortierung" value="{{ keptQuery.sortierung }}">{% endif %}
+            {% if keptQuery.richtung is defined %}<input type="hidden" name="richtung" value="{{ keptQuery.richtung }}">{% endif %}
 
-        {% if stats.series is not empty %}
-            <div data-controller="history-tabs" data-hint-id="history.chart" data-hint="{{ 'hints.history.chart'|trans }}">
-                <div class="mt-8 flex flex-wrap gap-1">
-                    {% for key, s in stats.series %}
-                        <input type="radio" name="history-chart-tab" id="tab-{{ key }}" value="{{ key }}"
-                               class="sr-only" {{ key == 'all' ? 'checked' : '' }}
-                               data-action="change->history-tabs#switch">
-                        <label for="tab-{{ key }}" class="chip-toggle">{{ (key == 'all' ? 'history.chart.tab_all' : s.label)|trans }}</label>
+            <label class="filter-field">
+                <span class="filter-label">{{ 'history.filter.period'|trans }}</span>
+                <select name="zeitraum" class="select select-sm" data-action="change->auto-submit#submit">
+                    <option value="">{{ 'history.filter.period_all'|trans }}</option>
+                    {% for days in periods %}
+                        <option value="{{ days }}" {{ filter.periodDays == days ? 'selected' : '' }}>{{ 'history.filter.period_option'|trans({'%days%': days}) }}</option>
                     {% endfor %}
-                </div>
+                </select>
+            </label>
 
-                {% for key, s in stats.series %}
-                    <div data-history-tabs-target="panel" data-tool="{{ key }}" class="mt-4 {{ key == 'all' ? '' : 'hidden' }}">
-                        {{ include('history/_chart.html.twig', { points: s.points }) }}
-                    </div>
-                {% endfor %}
+            <label class="filter-field">
+                <span class="filter-label">{{ 'history.filter.source'|trans }}</span>
+                <select name="quelle" class="select select-sm" data-action="change->auto-submit#submit">
+                    <option value="">{{ 'history.filter.source_all'|trans }}</option>
+                    {% for key, source in sources %}
+                        <option value="{{ key }}" {{ filter.source == key ? 'selected' : '' }}>{{ source.label }} ({{ source.count }})</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label class="filter-field">
+                <span class="filter-label">{{ 'history.filter.status'|trans }}</span>
+                <select name="status" class="select select-sm" data-action="change->auto-submit#submit">
+                    <option value="">{{ 'history.filter.status_all'|trans }}</option>
+                    {% for status in statuses %}
+                        <option value="{{ status }}" {{ filter.status == status ? 'selected' : '' }}>{{ ('history.status.' ~ status)|trans }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <noscript><button type="submit" class="btn btn-sm">{{ 'history.filter.submit'|trans }}</button></noscript>
+
+            {% if filter.active %}
+                <a href="{{ path('history_index') }}" class="btn btn-ghost btn-sm self-end">{{ icons.icon('close') }} {{ 'history.filter.reset'|trans }}</a>
+            {% endif %}
+        </form>
+
+        {% if sessions is empty %}
+            <div class="empty-panel mt-6">
+                <p class="text-sm text-base-content/70">{{ 'history.filter.empty'|trans }}</p>
+                <a href="{{ path('history_index') }}" class="btn btn-outline btn-sm mt-3">{{ 'history.filter.reset'|trans }}</a>
             </div>
         {% else %}
-            <p class="mt-8 text-sm text-base-content/60">{{ 'history.chart.not_enough_data'|trans }}</p>
-        {% endif %}
-
-        <div class="mt-8 overflow-x-auto" data-hint-id="history.table" data-hint="{{ 'hints.history.table'|trans }}">
-            <table class="table">
-                <thead>
-                    <tr class="text-xs uppercase tracking-wide text-base-content/70">
-                        <th>{{ 'history.table.tool'|trans }}</th>
-                        <th>{{ 'history.table.date'|trans }}</th>
-                        <th class="text-right">{{ 'history.table.result'|trans }}</th>
-                        <th class="text-right">{{ 'history.table.status'|trans }}</th>
-                        <th></th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for session in sessions %}
-                        <tr>
-                            <td class="font-medium">{{ session.title|trans }}</td>
-                            <td class="font-mono text-xs text-base-content/60">
-                                <a href="{{ path('diary_index', {datum: session.startedAt|date('Y-m-d')}) }}" class="hover:text-primary hover:underline">{{ session.startedAt|date('d.m.Y, H:i') }}</a>
-                            </td>
-                            <td class="text-right font-mono text-sm font-semibold text-primary">
-                                {% if session.finishedAt %}
-                                    {% if session.toolId == 'skalen-generator' %}
-                                        {{ 'history.tones_practiced'|trans({'%count%': session.totalQuestions}) }}
-                                    {% elseif session.totalQuestions %}
-                                        {{ session.correctCount }}/{{ session.totalQuestions }}
-                                    {% endif %}
-                                {% endif %}
-                            </td>
-                            <td class="text-right text-xs text-base-content/60">
-                                {% if session.learningState %}
-                                    {{ ('exercise_session.learning_state.' ~ session.learningState)|trans }}
-                                {% elseif session.status == 'abgeschlossen' %}
-                                    {{ 'history.finished'|trans }}
-                                {% elseif session.status == 'verworfen' %}
-                                    {{ 'history.discarded'|trans }}
-                                {% else %}
-                                    {{ 'history.in_progress'|trans({'%current%': session.questionIndex}) }}
-                                {% endif %}
-                            </td>
-                            <td class="text-right">
-                                {% if session.promotable %}
-                                    <form method="post" action="{{ path('history_promote_to_exercise', {session: session.id}) }}">
-                                        <input type="hidden" name="_token" value="{{ csrf_token(csrfIntention) }}">
-                                        <button type="submit" class="btn btn-ghost btn-xs">{{ 'history.promote.submit'|trans }}</button>
-                                    </form>
-                                {% endif %}
-                            </td>
-                        </tr>
-                        {% if session.note %}
-                            <tr>
-                                <td colspan="5" class="pt-0 pb-2 text-xs text-base-content/50">{{ session.note }}</td>
-                            </tr>
-                        {% endif %}
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-
-        <form id="history-delete-all" method="post" action="{{ path('history_delete_all') }}" class="mt-3">
-            <input type="hidden" name="_token" value="{{ csrf_token(csrfIntention) }}">
-        </form>
-        <div class="contents" data-controller="confirm-modal">
-            <button type="button" class="btn btn-ghost btn-xs text-error" data-action="confirm-modal#open">{{ 'history.delete_all'|trans }}</button>
-            {{ confirmModal.dialog('history-delete-all', 'history.delete_all_confirm'|trans, 'history.delete_all'|trans) }}
-        </div>
-
-        {% if totalPages > 1 %}
-            <div class="stat-tile mt-4 flex items-center justify-between gap-3">
-                {% if page > 1 %}
-                    <a href="{{ path('history_index', {seite: page - 1}) }}" class="btn btn-ghost btn-xs">&larr; {{ 'history.pagination.previous'|trans }}</a>
-                {% else %}
-                    <span class="btn btn-ghost btn-xs invisible" aria-hidden="true">&larr;</span>
-                {% endif %}
-                <p class="font-mono text-sm text-base-content/70">{{ 'history.pagination.page_of'|trans({'%page%': page, '%total%': totalPages}) }}</p>
-                {% if page < totalPages %}
-                    <a href="{{ path('history_index', {seite: page + 1}) }}" class="btn btn-ghost btn-xs">{{ 'history.pagination.next'|trans }} &rarr;</a>
-                {% else %}
-                    <span class="btn btn-ghost btn-xs invisible" aria-hidden="true">&rarr;</span>
-                {% endif %}
+            <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3" data-hint-id="history.stats" data-hint="{{ 'hints.history.stats'|trans }}">
+                <div class="stat-tile">
+                    <p class="text-sm text-base-content/70">{{ 'history.stats.rounds_label'|trans }}</p>
+                    <p class="stat-value">{{ stats.totalFinishedRounds }}</p>
+                </div>
+                <div class="stat-tile">
+                    <p class="text-sm text-base-content/70">{{ 'history.stats.accuracy_label'|trans }}</p>
+                    {% if stats.averageAccuracy is not null %}
+                        <p class="stat-value">{{ stats.averageAccuracy|round }}&nbsp;%</p>
+                    {% else %}
+                        <p class="mt-1 text-sm text-base-content/60">{{ 'history.stats.accuracy_empty'|trans }}</p>
+                    {% endif %}
+                </div>
+                <div class="stat-tile">
+                    <p class="text-sm text-base-content/70">{{ 'history.stats.streak_label'|trans }}</p>
+                    {% if stats.currentStreak > 0 %}
+                        <p class="stat-value">{{ (stats.currentStreak == 1 ? 'history.stats.streak_value_one' : 'history.stats.streak_value_other')|trans({'%days%': stats.currentStreak}) }}</p>
+                    {% else %}
+                        <p class="mt-1 text-sm text-base-content/60">{{ 'history.stats.streak_empty'|trans }}</p>
+                    {% endif %}
+                </div>
             </div>
-        {% endif %}
+            {% if filter.active %}
+                <p class="mt-2 text-xs text-base-content/60">{{ 'history.filter.stats_hint'|trans }}</p>
+            {% endif %}
 
-        {% if totalSessions > statsWindow %}
-            <p class="mt-3 text-xs text-base-content/50">{{ 'history.pagination.stats_cap_hint'|trans({'%window%': statsWindow, '%total%': totalSessions}) }}</p>
+            {% if stats.series is not empty %}
+                <div data-controller="history-tabs" data-hint-id="history.chart" data-hint="{{ 'hints.history.chart'|trans }}">
+                    <div class="mt-8 flex flex-wrap gap-1">
+                        {% for key, s in stats.series %}
+                            <input type="radio" name="history-chart-tab" id="tab-{{ key }}" value="{{ key }}"
+                                   class="sr-only" {{ key == 'all' ? 'checked' : '' }}
+                                   data-action="change->history-tabs#switch">
+                            <label for="tab-{{ key }}" class="chip-toggle">{{ (key == 'all' ? 'history.chart.tab_all' : s.label)|trans }}</label>
+                        {% endfor %}
+                    </div>
+                    {% for key, s in stats.series %}
+                        <div data-history-tabs-target="panel" data-tool="{{ key }}" class="mt-4 {{ key == 'all' ? '' : 'hidden' }}">
+                            {{ include('history/_chart.html.twig', { points: s.points }) }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="mt-8 text-sm text-base-content/60">{{ 'history.chart.not_enough_data'|trans }}</p>
+            {% endif %}
+
+            <div class="table-panel mt-8" data-hint-id="history.table" data-hint="{{ 'hints.history.table'|trans }}">
+                <div class="overflow-x-auto">
+                    <table class="table history-table">
+                        <thead>
+                            <tr>
+                                {{ _self.sortHeader(filter, 'titel', 'history.table.tool'|trans, '') }}
+                                {{ _self.sortHeader(filter, 'datum', 'history.table.date'|trans, '') }}
+                                {{ _self.sortHeader(filter, 'ergebnis', 'history.table.result'|trans, 'text-right') }}
+                                <th class="text-right">{{ 'history.table.status'|trans }}</th>
+                                <th><span class="sr-only">{{ 'history.actions.more'|trans }}</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set badgeClass = {abgeschlossen: 'badge-success', angefangen: 'badge-warning', laufend: 'badge-info', verworfen: 'badge-ghost'} %}
+                            {% for session in sessions %}
+                                <tr class="history-row">
+                                    <td class="min-w-40">
+                                        <p class="font-medium">{{ session.title }}</p>
+                                        {% if session.note %}
+                                            <p class="mt-1 flex max-w-md items-start gap-1.5 text-xs text-base-content/60">
+                                                <span class="mt-px shrink-0 opacity-70">{{ icons.icon('note') }}</span>
+                                                <span class="line-clamp-2">{{ session.note }}</span>
+                                            </p>
+                                        {% endif %}
+                                    </td>
+                                    <td class="whitespace-nowrap">
+                                        <a href="{{ path('diary_index', {datum: session.startedAt|date('Y-m-d')}) }}" class="font-mono text-xs text-base-content/70 hover:text-primary hover:underline">
+                                            {{ session.startedAt|date('d.m.Y') }}
+                                            <span class="text-base-content/50">{{ session.startedAt|date('H:i') }}</span>
+                                        </a>
+                                    </td>
+                                    <td class="text-right">
+                                        {% if session.finishedAt %}
+                                            {% if session.toolId == 'skalen-generator' %}
+                                                <span class="whitespace-nowrap text-sm text-base-content/70">{{ 'history.tones_practiced'|trans({'%count%': session.totalQuestions}) }}</span>
+                                            {% elseif session.accuracy is not null %}
+                                                {% set tone = session.accuracy >= 0.8 ? 'is-good' : (session.accuracy >= 0.5 ? 'is-ok' : 'is-low') %}
+                                                <div class="inline-flex flex-col items-end gap-1">
+                                                    <span class="font-mono text-sm font-semibold">{{ session.correctCount }}/{{ session.totalQuestions }}</span>
+                                                    <span class="score-bar {{ tone }}" aria-hidden="true"><span style="width: {{ (session.accuracy * 100)|round }}%"></span></span>
+                                                </div>
+                                            {% endif %}
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-right">
+                                        <span class="badge badge-sm badge-soft whitespace-nowrap {{ badgeClass[session.status] ?? 'badge-ghost' }}">
+                                            {% if session.status == 'laufend' %}
+                                                {{ 'history.status_running_at'|trans({'%current%': session.questionIndex}) }}
+                                            {% else %}
+                                                {{ ('history.status.' ~ session.status)|trans }}
+                                            {% endif %}
+                                        </span>
+                                        {% if session.learningState %}
+                                            <p class="mt-1 text-xs text-base-content/60">{{ ('exercise_session.learning_state.' ~ session.learningState)|trans }}</p>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-right">
+                                        {% if session.promotable %}
+                                            <form method="post" action="{{ path('history_promote_to_exercise', {session: session.id}) }}">
+                                                <input type="hidden" name="_token" value="{{ csrf_token(csrfIntention) }}">
+                                                <button type="submit" class="btn btn-ghost btn-xs whitespace-nowrap" title="{{ 'history.promote.submit'|trans }}" aria-label="{{ 'history.promote.submit'|trans }}">{{ 'history.promote.short'|trans }}</button>
+                                            </form>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="table-footer">
+                    {% if page > 1 %}
+                        <a href="{{ path('history_index', filter.toQuery|merge({seite: page - 1})) }}" class="btn btn-ghost btn-xs">&larr; {{ 'history.pagination.previous'|trans }}</a>
+                    {% else %}
+                        <span class="btn btn-ghost btn-xs invisible" aria-hidden="true">&larr;</span>
+                    {% endif %}
+                    <p class="font-mono text-xs text-base-content/70">{{ 'history.pagination.range'|trans({'%from%': rangeFrom, '%to%': rangeTo, '%total%': total}) }}</p>
+                    {% if page < totalPages %}
+                        <a href="{{ path('history_index', filter.toQuery|merge({seite: page + 1})) }}" class="btn btn-ghost btn-xs">{{ 'history.pagination.next'|trans }} &rarr;</a>
+                    {% else %}
+                        <span class="btn btn-ghost btn-xs invisible" aria-hidden="true">&rarr;</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if windowCapped %}
+                <p class="mt-3 text-xs text-base-content/50">{{ 'history.pagination.stats_cap_hint'|trans({'%window%': window}) }}</p>
+            {% endif %}
         {% endif %}
     {% endif %}
 {% endblock %}

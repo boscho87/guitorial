@@ -22,7 +22,10 @@
 </head>
 <body>
     <h1>Guitorial – Übungsstatistiken</h1>
-    <p class="meta">Exportiert am {{ generatedAt|date('d.m.Y H:i') }}</p>
+    <p class="meta">
+        {% if ownerName %}{{ ownerName }} · {% endif %}Exportiert am {{ generatedAt|date('d.m.Y H:i') }}
+        <br>Auswahl: {{ filterSummary is empty ? 'Gesamter Verlauf' : filterSummary|join(' · ') }}
+    </p>
 
     <table class="stats">
         <tr>

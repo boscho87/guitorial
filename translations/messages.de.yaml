@@ -269,12 +269,14 @@ history:
   started: Angefangen
   discarded: Verworfen
   in_progress: "In Bearbeitung (Frage %current%)"
+  status_running_at: "Läuft · Frage %current%"
   tones_practiced: "%count% Töne geübt"
   groups_link: "Nach Gruppe"
   delete_all: "Gesamten Verlauf löschen"
   delete_all_confirm: "Den gesamten Verlauf wirklich löschen? Deine Übungen unter Meine Übungen bleiben erhalten, nur die aufgezeichneten Runden werden entfernt."
   promote:
     submit: "Als Übung übernehmen"
+    short: "Übernehmen"
     flash: "Als wiederkehrende Übung übernommen – unter Meine Übungen anpassbar."
   groups_page:
     title: "Verlauf nach Gruppe"
@@ -305,15 +307,43 @@ history:
     tooltip: "%date% – %percent% % korrekt"
     not_enough_data: "Noch nicht genug gewertete Runden für ein Diagramm. Übe mindestens zwei Runden in einem der Tools."
   table:
-    tool: Tool
+    tool: "Tool / Übung"
     date: Datum
     result: Ergebnis
     status: Status
+    sort: "Sortieren nach %column%"
+  status:
+    abgeschlossen: Abgeschlossen
+    angefangen: Angefangen
+    laufend: "Läuft noch"
+    verworfen: Verworfen
+  tabs:
+    label: "Verlauf-Ansicht"
+    overview: Übersicht
+    groups: "Nach Gruppe"
+  actions:
+    export: Exportieren
+    export_hint: "Exportiert die aktuelle Auswahl"
+    more: "Weitere Aktionen"
+  filter:
+    label: "Verlauf filtern"
+    period: Zeitraum
+    period_all: "Gesamter Zeitraum"
+    period_option: "Letzte %days% Tage"
+    source: Bereich
+    source_all: "Alle Tools & Übungen"
+    status: Status
+    status_all: "Alle Status"
+    submit: Anwenden
+    reset: "Zurücksetzen"
+    empty: "Für diese Auswahl gibt es keine Runden."
+    stats_hint: "Statistik und Diagramm zeigen die aktuelle Auswahl – die Serie zählt immer alle Übungen."
   pagination:
     previous: Zurück
     next: Weiter
+    range: "%from%–%to% von %total%"
     page_of: "Seite %page% von %total%"
-    stats_cap_hint: "Statistik und Diagramm oben basieren auf den letzten %window% deiner insgesamt %total% Runden."
+    stats_cap_hint: "Verlauf, Statistik und Diagramm berücksichtigen die letzten %window% Runden."
 
 duration:
   hours_minutes: "%hours%h %minutes%min"
