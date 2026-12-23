@@ -109,7 +109,10 @@ created. When a release *is* warranted, semantic-release computes the next versi
 `CHANGELOG.md` **and** `config/services.yaml`'s `app.version` (via `@semantic-release/exec`'s
 `prepareCmd` in `.releaserc.json` - no more hand-bumping that parameter), commits both back to `next`,
 and pushes a `vX.Y.Z` tag - which is exactly the tag `deploy.yml` watches, so **a qualifying push to
-`next` now deploys to prod on its own**, no manual tag/push step anymore. That release commit only
+`next` now deploys to prod on its own**, no manual tag/push step anymore - but **2 hours later**:
+`deploy-production` is bound to the GitHub environment `production`, whose wait timer (120 min, set in
+the repo's Settings → Environments, not in the workflow) keeps a new release on stage first. Admins
+can skip the wait or cancel the deploy from the waiting run's page. That release commit only
 lands on `next` automatically; keeping `main` in sync with it is on whoever next pushes to both.
 
 The release commit's message deliberately does **not** contain `[skip ci]` (unlike
