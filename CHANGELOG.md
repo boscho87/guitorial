@@ -1,3 +1,10 @@
+## [1.33.3](https://github.com/boscho87/guitorial/compare/v1.33.2...v1.33.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** update symfony ([#10](https://github.com/boscho87/guitorial/issues/10)) ([b404554](https://github.com/boscho87/guitorial/commit/b40455448a84d01df4917b66cc94310262a208e9))
+
 ## [1.33.2](https://github.com/boscho87/guitorial/compare/v1.33.1...v1.33.2) (2026-12-23)
 
 
