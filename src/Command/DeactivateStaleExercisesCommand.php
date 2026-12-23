@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Command;
 
+use App\Domain\Diary\StaleExercisePolicy;
 use App\Repository\ExerciseRepository;
 use App\Repository\PracticeSessionRepository;
+use App\Repository\RoutineItemRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -14,23 +16,23 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * Daily sweep (meant to run via a server crontab, see CLAUDE.md) that
- * deactivates any exercise with no finished session in the last
- * STALE_AFTER_DAYS days - a flat cutoff regardless of its own rhythm
- * (daily/weekly/none), deliberately kept simple for now. An exercise with
- * no finished session at all yet falls back to its createdAt, so a newly
- * added but never-practiced exercise also eventually goes quiet instead of
- * sitting there forever. Reversed the moment it's practiced again
- * (SessionRecorder::start()) - this command never un-deactivates anything.
+ * Daily sweep (server crontab, see CLAUDE.md) that puts exercises to sleep
+ * which their owner keeps skipping while practicing other things - see
+ * StaleExercisePolicy for the rule (practice days, not calendar days;
+ * never anything in a routine). Reversed the moment it's practiced again
+ * (SessionRecorder::start()) or reactivated by hand - this command never
+ * un-deactivates anything.
  */
-#[AsCommand(name: 'app:deactivate-stale-exercises', description: 'Deactivates exercises with no finished session in the last 10 days')]
+#[AsCommand(name: 'app:deactivate-stale-exercises', description: 'Deactivates exercises skipped on 14 practice days that are in no routine')]
 final class DeactivateStaleExercisesCommand extends Command
 {
-    private const STALE_AFTER_DAYS = 14;
+    private const PRACTICE_DAY_LOOKBACK_DAYS = 365;
 
     public function __construct(
         private readonly ExerciseRepository $exercises,
         private readonly PracticeSessionRepository $sessions,
+        private readonly RoutineItemRepository $routineItems,
+        private readonly StaleExercisePolicy $policy,
         private readonly EntityManagerInterface $em,
     ) {
         parent::__construct();
@@ -40,14 +42,19 @@ final class DeactivateStaleExercisesCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
         $today = new \DateTimeImmutable('today');
-        $cutoff = $today->modify(sprintf('-%d days', self::STALE_AFTER_DAYS));
 
         $lastFinishedByExercise = $this->sessions->latestFinishedAtByExercise();
+        $practiceDaysByVisitor = $this->sessions->practiceDaysByVisitor($today->modify(sprintf('-%d days', self::PRACTICE_DAY_LOOKBACK_DAYS)));
+        $inRoutine = $this->routineItems->exerciseIdsInAnyRoutine();
 
         $deactivated = 0;
         foreach ($this->exercises->findActive() as $exercise) {
-            $lastPracticedOn = $lastFinishedByExercise[$exercise->getId()] ?? $exercise->getCreatedAt();
-            if ($lastPracticedOn >= $cutoff) {
+            $reference = StaleExercisePolicy::referenceDate(
+                $exercise->getCreatedAt(),
+                $lastFinishedByExercise[$exercise->getId()] ?? null,
+                $exercise->getReactivatedAt(),
+            );
+            if (!$this->policy->isStale($reference, $practiceDaysByVisitor[$exercise->getVisitorId()] ?? [], isset($inRoutine[$exercise->getId()]))) {
                 continue;
             }
 
@@ -57,7 +64,7 @@ final class DeactivateStaleExercisesCommand extends Command
 
         $this->em->flush();
 
-        $io->writeln(sprintf('Deactivated %d exercise(s) unused for %d+ days.', $deactivated, self::STALE_AFTER_DAYS));
+        $io->writeln(sprintf('Deactivated %d exercise(s) skipped on %d+ practice days.', $deactivated, StaleExercisePolicy::STALE_AFTER_PRACTICE_DAYS));
 
         return Command::SUCCESS;
     }

@@ -37,10 +37,11 @@ final class ExerciseTest extends TestCase
     {
         $exercise = new Exercise('visitor-1');
         $exercise->deactivate($this->today);
-        $exercise->reactivateFromStaleness();
+        $exercise->reactivateFromStaleness($this->today);
 
         self::assertTrue($exercise->isActiveOn($this->today));
         self::assertFalse($exercise->isDeactivatedOn($this->today));
+        self::assertEquals($this->today, $exercise->getReactivatedAt());
     }
 
     public function testArchiveTakesPrecedenceOverDeactivation(): void

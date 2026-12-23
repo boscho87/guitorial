@@ -1,3 +1,9 @@
+## [1.34.1](https://github.com/boscho87/guitorial/compare/v1.34.0...v1.34.1) (2026-12-23)
+
+### Bug Fixes
+
+* **diary:** Übungen nach Pausen nicht mehr automatisch deaktivieren ([#23](https://github.com/boscho87/guitorial/issues/23)) ([d833aed](https://github.com/boscho87/guitorial/commit/d833aed88169aa9852bc9befd62185d20e894cd6))
+
 # [1.34.0](https://github.com/boscho87/guitorial/compare/v1.33.6...v1.34.0) (2026-12-23)
 
 ### Features

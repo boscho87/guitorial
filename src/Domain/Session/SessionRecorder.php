@@ -39,7 +39,7 @@ final class SessionRecorder
         // exercises are excluded from this on purpose (see Exercise's
         // docblock) - archiving stays a deliberate, final action.
         if ($exercise !== null && $exercise->getDeactivatedAt() !== null) {
-            $exercise->reactivateFromStaleness();
+            $exercise->reactivateFromStaleness(new \DateTimeImmutable('today'));
         }
 
         $session = new PracticeSession($visitorId, $this->generateClientSessionId(), $tool, $exercise, $resource, $configSnapshot);
