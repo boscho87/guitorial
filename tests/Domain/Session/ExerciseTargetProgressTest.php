@@ -101,7 +101,6 @@ final class ExerciseTargetProgressTest extends TestCase
         // Only ever synced 5 minutes in, then abandoned - never synced again.
         $lastHeartbeat = $running->getStartedAt()->modify('+5 minutes');
         $updatedAt = new \ReflectionProperty(PracticeSession::class, 'updatedAt');
-        $updatedAt->setAccessible(true);
         $updatedAt->setValue($running, $lastHeartbeat);
 
         $now = $running->getStartedAt()->getTimestamp() + 6 * 60 * 60;
