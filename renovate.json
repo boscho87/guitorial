@@ -26,10 +26,11 @@
       "semanticCommitType": "fix"
     },
     {
-      "description": "Symfony-Pakete gemeinsam in einem PR aktualisieren",
+      "description": "Symfony-Pakete gemeinsam in einem PR aktualisieren - Patch und Minor getrennt, damit ein Minor-Update (z. B. symfony/ux-turbo) den automatisch gemergten Patch-PR nicht blockiert",
       "matchManagers": ["composer"],
       "matchPackageNames": ["symfony/**"],
-      "groupName": "Symfony"
+      "groupName": "Symfony",
+      "separateMinorPatch": true
     },
     {
       "description": "Symfony-Major (z. B. 8.x) braucht zusätzlich extra.symfony.require in composer.json - nur nach Freigabe im Dependency Dashboard",
@@ -81,11 +82,13 @@
       "automerge": true
     },
     {
-      "description": "Automerge: Composer-Dev-Pakete (phpunit usw.) Patch - chore, kein Release",
+      "description": "Automerge: alle Composer-Patches - Produktiv-Pakete sind fix, gehen also über einen Release erst auf Stage und 2 h später auf Prod",
       "matchManagers": ["composer"],
-      "matchDepTypes": ["require-dev"],
       "matchUpdateTypes": ["patch"],
       "automerge": true
     }
-  ]
+  ],
+  "vulnerabilityAlerts": {
+    "automerge": true
+  }
 }
