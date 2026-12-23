@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
+use App\Domain\History\HistoryFilter;
+use App\Domain\History\HistoryQuery;
 use App\Domain\History\HistoryStatsBuilder;
 use App\Domain\Quiz\ToolRegistry;
 use App\Entity\PracticeSession;
@@ -37,26 +39,25 @@ use Twig\Environment;
  * anyone who wants to dig into the raw data, PDF for a short, printable
  * summary - the PDF deliberately stays stats-only, the full row-by-row
  * history lives in the XLSX's own sheet instead of duplicating it onto
- * paper. Both share STATS_WINDOW with HistoryController's own chart/stats,
- * so the numbers on the page and in either export always agree.
+ * paper. Both go through HistoryQuery with the page's own filter (passed
+ * along in the export links' query string), so the numbers on the page and
+ * in either export always agree.
  */
 final class HistoryExportController extends AbstractController
 {
-    private const STATS_WINDOW = 200;
-
     public function __construct(
         private readonly ToolRegistry $tools,
         private readonly HistoryStatsBuilder $statsBuilder,
         private readonly TranslatorInterface $translator,
+        private readonly HistoryQuery $historyQuery,
     ) {
     }
 
     #[Route('/verlauf/export.xlsx', name: 'history_export_xlsx', methods: ['GET'])]
-    public function xlsx(Request $request, PracticeSessionRepository $sessions, ExerciseVersionRepository $versions): Response
+    public function xlsx(Request $request, ExerciseVersionRepository $versions): Response
     {
         $visitorId = $this->requireVisitorId($request);
-        $rows = $visitorId !== '' ? $sessions->forVisitor($visitorId, self::STATS_WINDOW) : [];
-        $stats = $this->statsBuilder->build($rows, $this->streakGraceDays());
+        [$rows, $stats] = $this->filteredRowsAndStats($request, $visitorId);
         $exerciseTitles = $this->latestTitleByExerciseId($versions, $visitorId);
 
         $spreadsheet = new Spreadsheet();
@@ -83,17 +84,19 @@ final class HistoryExportController extends AbstractController
     }
 
     #[Route('/verlauf/export.pdf', name: 'history_export_pdf', methods: ['GET'])]
-    public function pdf(Request $request, PracticeSessionRepository $sessions, Environment $twig): Response
+    public function pdf(Request $request, Environment $twig): Response
     {
         $visitorId = $this->requireVisitorId($request);
-        $rows = $visitorId !== '' ? $sessions->forVisitor($visitorId, self::STATS_WINDOW) : [];
-        $stats = $this->statsBuilder->build($rows, $this->streakGraceDays());
+        [, $stats, $summary] = $this->filteredRowsAndStats($request, $visitorId);
+        $user = $this->getUser();
 
         // Stats only, deliberately - the full row-by-row history belongs in
         // the XLSX export's own sheet, not duplicated onto paper here.
         $html = $twig->render('history/_export_pdf.html.twig', [
             'stats' => $stats,
             'generatedAt' => new \DateTimeImmutable(),
+            'filterSummary' => $summary,
+            'ownerName' => $user instanceof User ? trim($user->getFirstName() . ' ' . $user->getLastName()) : null,
         ]);
 
         $dompdf = new Dompdf();
@@ -402,6 +405,24 @@ final class HistoryExportController extends AbstractController
         $state = $session->getLearningState();
 
         return $state !== null ? $this->translator->trans('exercise_session.learning_state.' . $state) : null;
+    }
+
+    /**
+     * Same rule as the page: stats follow the filter, the streak doesn't.
+     *
+     * @return array{0: list<PracticeSession>, 1: array<string, mixed>, 2: list<string>}
+     */
+    private function filteredRowsAndStats(Request $request, string $visitorId): array
+    {
+        $filter = HistoryFilter::fromQuery($request->query->all());
+        $result = $this->historyQuery->run($visitorId, $filter);
+
+        $overall = $this->statsBuilder->build($result['all'], $this->streakGraceDays());
+        $stats = $filter->isActive() ? $this->statsBuilder->build($result['filtered'], $this->streakGraceDays()) : $overall;
+        $stats['currentStreak'] = $overall['currentStreak'];
+        $stats['longestStreak'] = $overall['longestStreak'];
+
+        return [$result['filtered'], $stats, $result['summary']];
     }
 
     private function requireVisitorId(Request $request): string

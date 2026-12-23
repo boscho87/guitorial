@@ -495,6 +495,296 @@
   .chart-tooltip {
     @apply pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full whitespace-nowrap rounded-md bg-base-300 px-2 py-1 font-mono text-xs text-base-content/80 shadow;
   }
+
+  .stat-value {
+    @apply mt-1 font-mono text-2xl font-semibold text-primary;
+    animation: stat-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+
+  /* Pill-style view switch (Verlauf: Übersicht / Nach Gruppe). */
+  .segmented {
+    @apply inline-flex items-center gap-1 rounded-field border border-base-300 bg-base-200/60 p-1;
+  }
+
+  .segmented-item {
+    @apply rounded-[calc(var(--radius-field)-2px)] px-3 py-1 text-sm text-base-content/70 transition-all duration-200;
+  }
+
+  .segmented-item:hover {
+    @apply text-base-content;
+  }
+
+  .segmented-item.is-active {
+    @apply bg-base-100 font-medium text-base-content shadow-sm;
+  }
+
+  .menu-panel {
+    @apply z-20 mt-2 rounded-box border border-base-300 bg-base-100 p-1.5 shadow-xl;
+    transform-origin: top right;
+  }
+
+  .dropdown:focus-within .menu-panel {
+    animation: menu-in 0.16s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  .filter-bar {
+    @apply flex flex-wrap items-end gap-3 rounded-box border border-base-300 bg-base-200/40 p-3;
+  }
+
+  .filter-field {
+    @apply flex min-w-40 flex-1 flex-col gap-1 sm:flex-none;
+  }
+
+  .filter-label {
+    @apply text-[0.68rem] font-semibold uppercase tracking-wide text-base-content/60;
+  }
+
+  .empty-panel {
+    @apply rounded-box border border-dashed border-base-300 p-8 text-center;
+  }
+
+  .table-panel {
+    @apply overflow-hidden rounded-box border border-base-300 bg-base-100/60;
+  }
+
+  .history-table thead th {
+    @apply bg-base-200/50 text-xs font-semibold uppercase tracking-wide text-base-content/60;
+  }
+
+  .history-row {
+    @apply transition-colors duration-150;
+  }
+
+  .history-row:hover {
+    @apply bg-base-content/[0.03];
+  }
+
+  .sort-link {
+    @apply inline-flex items-center gap-1 transition-colors hover:text-base-content;
+  }
+
+  .sort-link.is-active {
+    @apply text-primary;
+  }
+
+  .sort-icon {
+    @apply opacity-40 transition-opacity;
+  }
+
+  .sort-icon svg {
+    @apply h-3 w-3;
+  }
+
+  .sort-link:hover .sort-icon,
+  .sort-link.is-active .sort-icon {
+    @apply opacity-100;
+  }
+
+  .table-footer {
+    @apply flex items-center justify-between gap-3 border-t border-base-300 px-3 py-2;
+  }
+
+  /* Tiny accuracy meter under a round's score. */
+  .score-bar {
+    @apply block h-1 w-16 overflow-hidden rounded-full bg-base-300;
+  }
+
+  .score-bar > span {
+    @apply block h-full rounded-full;
+    transform-origin: left;
+    animation: bar-grow 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+  }
+
+  .score-bar.is-good > span {
+    @apply bg-success;
+  }
+
+  .score-bar.is-ok > span {
+    @apply bg-warning;
+  }
+
+  .score-bar.is-low > span {
+    @apply bg-error;
+  }
+}
+
+/*
+ * App-wide motion polish. Kept deliberately subtle (Monkeytype-calm, not
+ * bouncy): a 1px lift + soft tinted shadow on hover, a small press-in on
+ * click, and a sheen across primary buttons. Hover effects only where a
+ * real pointer can hover, so touch devices don't get "stuck" lifted
+ * buttons after a tap. Everything collapses to plain colour changes under
+ * prefers-reduced-motion (bottom of this block).
+ */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes stat-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes btn-sheen {
+  from {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  to {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+/* Re-runs on every Turbo Drive visit, since <main> is swapped with the body. */
+main {
+  animation: page-in 0.32s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.btn {
+  transition:
+    transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1),
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.btn:active:not(:disabled):not(.btn-disabled) {
+  transform: translateY(0) scale(0.97);
+}
+
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.14), transparent 60%);
+}
+
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  z-index: -1;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.28), transparent);
+  transform: translateX(-120%) skewX(-20deg);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .btn:not(.btn-ghost):not(.btn-link):not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+
+  .btn-primary:not(:disabled):hover {
+    --btn-shadow: 0 8px 20px -8px color-mix(in oklab, var(--color-primary) 75%, transparent);
+  }
+
+  .btn-primary:not(:disabled):hover::after {
+    animation: btn-sheen 0.7s ease-out;
+  }
+
+  .btn-outline:not(:disabled):hover {
+    --btn-shadow: 0 6px 16px -10px color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  }
+
+  .card-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px -16px color-mix(in oklab, var(--color-primary) 55%, transparent);
+  }
+
+  .answer-btn:hover {
+    transform: translateY(-1px);
+  }
+}
+
+.card-tile {
+  transition:
+    transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1),
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.stat-tile {
+  background-image: linear-gradient(160deg, color-mix(in oklab, var(--color-primary) 7%, transparent), transparent 55%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+
+.chip-toggle,
+.answer-btn {
+  transition:
+    transform 0.15s cubic-bezier(0.2, 0.9, 0.3, 1),
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.chip-toggle:active,
+.answer-btn:active {
+  transform: scale(0.96);
+}
+
+input:checked + .chip-toggle {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-primary) 35%, transparent);
+}
+
+input:checked + .chip-toggle.chip-toggle-minor {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-secondary) 35%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main,
+  .stat-value,
+  .score-bar > span,
+  .dropdown:focus-within .menu-panel {
+    animation: none;
+  }
+
+  .btn,
+  .btn:hover,
+  .btn:active,
+  .card-tile:hover,
+  .answer-btn:hover,
+  .chip-toggle:active,
+  .answer-btn:active {
+    transform: none;
+  }
+
+  .btn-primary::after {
+    display: none;
+  }
 }
 
 /*

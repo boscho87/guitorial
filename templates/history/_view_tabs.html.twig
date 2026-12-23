@@ -1,0 +1,6 @@
+{# Expects `active`: 'overview'|'groups'. Sub-views of Verlauf - a view
+   switch, not an action, so it reads as tabs rather than another button. #}
+<nav class="segmented" aria-label="{{ 'history.tabs.label'|trans }}">
+    <a href="{{ path('history_index') }}" class="segmented-item {{ active == 'overview' ? 'is-active' : '' }}" {% if active == 'overview' %}aria-current="page"{% endif %}>{{ 'history.tabs.overview'|trans }}</a>
+    <a href="{{ path('history_groups') }}" class="segmented-item {{ active == 'groups' ? 'is-active' : '' }}" {% if active == 'groups' %}aria-current="page"{% endif %}>{{ 'history.tabs.groups'|trans }}</a>
+</nav>
