@@ -11,7 +11,6 @@ use App\Domain\Quiz\ToolRegistry;
 use App\Entity\PracticeSession;
 use App\Entity\User;
 use App\Repository\ExerciseVersionRepository;
-use App\Repository\PracticeSessionRepository;
 use Dompdf\Dompdf;
 use PhpOffice\PhpSpreadsheet\Chart\Chart;
 use PhpOffice\PhpSpreadsheet\Chart\DataSeries;

@@ -223,7 +223,7 @@
                                         {% if session.promotable %}
                                             <form method="post" action="{{ path('history_promote_to_exercise', {session: session.id}) }}">
                                                 <input type="hidden" name="_token" value="{{ csrf_token(csrfIntention) }}">
-                                                <button type="submit" class="btn btn-ghost btn-xs whitespace-nowrap">{{ 'history.promote.submit'|trans }}</button>
+                                                <button type="submit" class="btn btn-ghost btn-xs whitespace-nowrap" title="{{ 'history.promote.submit'|trans }}" aria-label="{{ 'history.promote.submit'|trans }}">{{ 'history.promote.short'|trans }}</button>
                                             </form>
                                         {% endif %}
                                     </td>

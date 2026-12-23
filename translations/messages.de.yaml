@@ -276,6 +276,7 @@ history:
   delete_all_confirm: "Den gesamten Verlauf wirklich löschen? Deine Übungen unter Meine Übungen bleiben erhalten, nur die aufgezeichneten Runden werden entfernt."
   promote:
     submit: "Als Übung übernehmen"
+    short: "Übernehmen"
     flash: "Als wiederkehrende Übung übernommen – unter Meine Übungen anpassbar."
   groups_page:
     title: "Verlauf nach Gruppe"
