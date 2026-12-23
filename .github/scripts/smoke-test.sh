@@ -50,7 +50,11 @@ for path in "${paths[@]}"; do
     code="${result%% *}"
     url="${result#* }"
     if [ "$code" = 200 ] && [[ "$url" == "$base"* ]]; then
-        echo "ok    $path${url#"$base$path"}"
+        if [ "$url" = "$base$path" ]; then
+            echo "ok    $path"
+        else
+            echo "ok    $path (weitergeleitet auf ${url#"$base"})"
+        fi
     else
         echo "FAIL  $path -> $code $url"
         failed=1
