@@ -52,6 +52,7 @@ final class ProfileController extends AbstractController
             } else {
                 $user->disableDailyDigest();
             }
+            $user->setComebackReminderDays($request->request->getInt('comeback_days'));
             $em->flush();
         }
 

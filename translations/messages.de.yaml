@@ -17,6 +17,7 @@ mail:
   unsubscribed:
     title: "Abgemeldet"
     message: "Du bekommst keine Streak-Erinnerungen mehr. Deine Übungen und dein Fortschritt bleiben natürlich erhalten."
+    comeback_message: "Du bekommst keine Erinnerungen nach einer Übungspause mehr. Deine Übungen und dein Fortschritt bleiben natürlich erhalten."
   streak_reminder:
     subject: "Dein %streak%-Tage-Streak läuft heute aus"
     heading: "Dein %streak%-Tage-Streak läuft heute aus"
@@ -24,6 +25,14 @@ mail:
     cta: "Jetzt üben"
     unsubscribe_hint: "Diese Mails nicht mehr bekommen? "
     unsubscribe_link: "Hier abmelden"
+  comeback_reminder:
+    subject: "Seit %days% Tagen nicht geübt - Lust auf eine kurze Runde?"
+    heading: "Hallo %firstName%, Zeit für eine kurze Runde?"
+    body: "Deine letzte Übung ist %days% Tage her. Schon 5 Minuten reichen, um wieder reinzukommen - deine Übungen und dein Fortschritt warten auf dich."
+    cta: "Wieder einsteigen"
+    unsubscribe_hint: "Diese Mails nicht mehr bekommen? "
+    unsubscribe_link: "Hier abmelden"
+    settings_link: "Abstand ändern"
   daily_digest:
     subject: "Das steht heute an"
     heading: "Guten Morgen, %firstName%!"
@@ -793,6 +802,11 @@ profile:
     daily_digest:
       toggle: "Täglicher Übungs-Reminder"
       description: "Eine Mail morgens mit dem, was heute laut deiner Routine ansteht (max. 5, Rest als Sammelhinweis)."
+    comeback_reminder:
+      label: "Erinnerung nach Übungspause"
+      description: "Eine Mail, wenn du so viele Tage nicht geübt hast - einmal pro Pause, nicht jeden Tag."
+      off: "Aus"
+      days: "nach %days% Tagen"
   account:
     title: Konto
     anonymous: "Du nutzt Guitorial ohne Konto. Mit einem Login bleibt dein Fortschritt auch auf einem neuen Gerät erhalten."
