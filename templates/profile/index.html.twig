@@ -100,6 +100,17 @@
                     </label>
                     <input id="daily-digest-enabled" type="checkbox" name="daily_digest" value="1" class="toggle toggle-primary" {{ app.user.hasDailyDigestEnabled ? 'checked' : '' }} data-action="change->auto-submit#submit">
                 </div>
+                <div class="card-tile mt-3 flex items-start justify-between gap-4 !p-4">
+                    <label class="min-w-0 flex-1" for="comeback-reminder-days">
+                        <span class="block text-sm font-medium">{{ 'profile.mail.comeback_reminder.label'|trans }}</span>
+                        <span class="mt-1 block text-xs text-base-content/60">{{ 'profile.mail.comeback_reminder.description'|trans }}</span>
+                    </label>
+                    <select id="comeback-reminder-days" name="comeback_days" class="select select-sm select-bordered" data-action="change->auto-submit#submit">
+                        {% for value in [0, 3, 7, 14] %}
+                            <option value="{{ value }}" {{ app.user.comebackReminderDays == value ? 'selected' : '' }}>{{ value == 0 ? 'profile.mail.comeback_reminder.off'|trans : 'profile.mail.comeback_reminder.days'|trans({'%days%': value}) }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
             </form>
         </section>
     {% endif %}

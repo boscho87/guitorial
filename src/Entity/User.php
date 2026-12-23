@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Domain\History\HistoryStatsBuilder;
+use App\Domain\Mail\ComebackReminderPolicy;
 use App\Repository\UserRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -77,6 +78,16 @@ class User implements UserInterface
      */
     #[ORM\Column]
     private int $streakGraceDays = HistoryStatsBuilder::DEFAULT_GRACE_DAYS;
+
+    /**
+     * Days without practice before SendComebackRemindersCommand writes, 0 = off.
+     * On by default like the streak reminder - see ComebackReminderPolicy.
+     */
+    #[ORM\Column]
+    private int $comebackReminderDays = ComebackReminderPolicy::DEFAULT_DAYS;
+
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $lastComebackReminderSentAt = null;
 
     public function __construct(string $email, string $firstName, string $lastName, string $visitorId)
     {
@@ -165,6 +176,26 @@ class User implements UserInterface
     public function setStreakGraceDays(int $days): void
     {
         $this->streakGraceDays = max(0, min(3, $days));
+    }
+
+    public function getComebackReminderDays(): int
+    {
+        return $this->comebackReminderDays;
+    }
+
+    public function setComebackReminderDays(int $days): void
+    {
+        $this->comebackReminderDays = ComebackReminderPolicy::normalizeDays($days);
+    }
+
+    public function getLastComebackReminderSentAt(): ?\DateTimeImmutable
+    {
+        return $this->lastComebackReminderSentAt;
+    }
+
+    public function markComebackReminderSent(\DateTimeImmutable $today): void
+    {
+        $this->lastComebackReminderSentAt = $today;
     }
 
     public function getRoles(): array

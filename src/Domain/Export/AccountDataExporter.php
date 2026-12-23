@@ -56,6 +56,7 @@ final class AccountDataExporter
                 'mailPreferences' => [
                     'streakRemindersEnabled' => !$user->hasOptedOutOfStreakReminders(),
                     'dailyDigestEnabled' => $user->hasDailyDigestEnabled(),
+                    'comebackReminderDays' => $user->getComebackReminderDays(),
                 ],
             ],
             'exerciseGroups' => array_map(static fn ($g) => [

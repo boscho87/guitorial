@@ -81,7 +81,7 @@ default key, not a scoped deploy key). The server's `post-receive` hook decides 
   persistent checkout at `/usr/www/users/xlifep/stage.guitorial.com/`
 - `refs/tags/v*` → production (`guitorial.com`) - **direct checkout** (`git checkout -f <tag>`) into a
   single, stable, persistent path `/usr/www/users/xlifep/guitorial.com/` - no releases/ directory, no
-  symlink (the hook's own comment: "no symlink support on this host"). A future cron job (or anything
+  symlink (the hook's own comment: "no symlink support on this host"). The cron jobs below (or anything
   else needing a stable prod path, e.g. for `php bin/console`) can rely on that path never moving.
   **Only tags deploy to prod, plain commits never do** - a plain push to `main` currently does nothing
   server-side at all (see below).
@@ -124,6 +124,15 @@ release needed) and exits - not a loop, since `chore:` never produces another re
 
 `actions/checkout` needs `fetch-depth: 0` in both deploy jobs - a shallow clone has no common ancestor
 with the server's existing branch, so the push gets rejected as a non-fast-forward even when it is one.
+
+Cron jobs (user crontab on the server, `crontab -l`, not in this repo - edit there by hand), all
+`cd /usr/www/users/xlifep/guitorial.com && php bin/console <cmd> --env=prod >> ~/cron-guitorial.log 2>&1`:
+
+- daily 19:00: `app:deactivate-stale-exercises`, `app:send-streak-reminders`, `app:send-comeback-reminders`
+  (one `&&`-chained line, in that order - the comeback command skips anyone who got a streak mail that same evening)
+- daily 07:00: `app:send-daily-digest`
+
+A new command needs its release on prod *before* its crontab entry - the 2h deploy delay applies.
 
 Env secrets (`DATABASE_URL` etc.) live only in `.env.local` on the server (`shared/prod.env.local` for
 prod, directly in the stage checkout for staging), never in git. **A literal `%` in a `.env.local` value

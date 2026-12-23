@@ -35,6 +35,8 @@ paths=(
     /login
     /datenschutz
     /impressum
+    /erinnerungen/abmelden/1/ungueltig
+    /erinnerungen/comeback/abmelden/1/ungueltig
     /nutzungsbestimmung
     /sitemap.xml
 )
