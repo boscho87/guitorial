@@ -38,6 +38,13 @@ jobs:
   deploy-production:
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-latest
+    # The "production" environment (repo settings) has a 2h wait timer, so a
+    # release sits on stage that long before it goes live - set there, not
+    # here, so it can be changed without a commit. Admins can skip the wait
+    # or cancel the deploy from the run page.
+    environment:
+      name: production
+      url: https://guitorial.com
     steps:
       - uses: actions/checkout@v4
         with:
