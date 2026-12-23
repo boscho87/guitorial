@@ -1,0 +1,62 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":semanticCommits"],
+  "baseBranchPatterns": ["next"],
+  "enabledManagers": ["composer", "npm", "dockerfile", "docker-compose"],
+  "timezone": "Europe/Zurich",
+  "schedule": ["* 0-6 * * 1"],
+  "constraints": {
+    "php": "8.3.*"
+  },
+  "packageRules": [
+    {
+      "description": "Neue Composer-/npm-Releases erst nach 3 Tagen vorschlagen - kaputte oder kompromittierte Releases werden meist in dieser Zeit zurückgezogen",
+      "matchManagers": ["composer", "npm"],
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Symfony-Pakete gemeinsam in einem PR aktualisieren",
+      "matchManagers": ["composer"],
+      "matchPackageNames": ["symfony/**"],
+      "groupName": "Symfony"
+    },
+    {
+      "description": "Symfony-Major (z. B. 8.x) braucht zusätzlich extra.symfony.require in composer.json - nur nach Freigabe im Dependency Dashboard",
+      "matchManagers": ["composer"],
+      "matchPackageNames": ["symfony/**"],
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Tailwind/DaisyUI gemeinsam; app.css ist committet und wird im PR gleich neu gebaut",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["tailwindcss", "@tailwindcss/**", "daisyui"],
+      "groupName": "Tailwind/DaisyUI",
+      "postUpgradeTasks": {
+        "commands": ["npm ci --ignore-scripts", "npm run build:css"],
+        "fileFilters": ["assets/styles/app.css"],
+        "executionMode": "branch"
+      }
+    },
+    {
+      "description": "semantic-release und Plugins gemeinsam",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["semantic-release", "@semantic-release/**"],
+      "groupName": "semantic-release"
+    },
+    {
+      "description": "Docker-Images laufen nur lokal/in der CI, nie auf Prod - deshalb chore statt fix (kein Release)",
+      "matchManagers": ["dockerfile", "docker-compose"],
+      "semanticCommitType": "chore",
+      "groupName": "Docker-Images",
+      "pinDigests": true
+    },
+    {
+      "description": "PHP- und MySQL-Version richten sich nach dem Hosting und werden von Hand gewechselt; nur Digest-Updates (Sicherheitsfixes im selben Tag)",
+      "matchManagers": ["dockerfile", "docker-compose"],
+      "matchPackageNames": ["php", "phpdockerio/php", "mysql"],
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "enabled": false
+    }
+  ]
+}
