@@ -615,7 +615,7 @@ final class DiaryController extends AbstractController
         $this->assertValidCsrf($request);
         $exercise = $exercises->findForVisitor($id, $this->requireVisitorId($request));
         if ($exercise !== null) {
-            $exercise->reactivateFromStaleness();
+            $exercise->reactivateFromStaleness(new \DateTimeImmutable('today'));
             $em->flush();
             $this->addFlash('frame_toast', 'diary.deactivate.reactivate_flash');
         }

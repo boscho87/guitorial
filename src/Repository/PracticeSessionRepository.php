@@ -86,6 +86,32 @@ class PracticeSessionRepository extends ServiceEntityRepository
     }
 
     /**
+     * Every day each visitor practiced anything (same creditable statuses as
+     * latestFinishedAtByExercise()) - for DeactivateStaleExercisesCommand,
+     * which counts practice days rather than calendar days.
+     *
+     * @return array<string, array<string, true>> visitor id => set of 'Y-m-d'
+     */
+    public function practiceDaysByVisitor(\DateTimeImmutable $since): array
+    {
+        $rows = $this->createQueryBuilder('s')
+            ->select('s.visitorId', 's.finishedAt')
+            ->andWhere('s.status IN (:statuses)')
+            ->andWhere('s.finishedAt >= :since')
+            ->setParameter('statuses', [PracticeSession::STATUS_FINISHED, PracticeSession::STATUS_STARTED])
+            ->setParameter('since', $since)
+            ->getQuery()
+            ->getArrayResult();
+
+        $days = [];
+        foreach ($rows as $row) {
+            $days[$row['visitorId']][$row['finishedAt']->format('Y-m-d')] = true;
+        }
+
+        return $days;
+    }
+
+    /**
      * Most recent finishedAt per exercise, across every visitor's finished
      * sessions - used by the daily staleness sweep (DeactivateStaleExercisesCommand),
      * which needs every exercise's true last-practiced date, not the
