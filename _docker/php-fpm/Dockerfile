@@ -11,6 +11,8 @@ RUN apk add icu-dev bash
 RUN docker-php-ext-configure intl && docker-php-ext-install intl
 RUN docker-php-ext-install pdo pdo_mysql
 RUN docker-php-ext-install opcache
+# phpoffice/phpspreadsheet requires both
+RUN apk add libpng-dev libzip-dev && docker-php-ext-install gd zip
 RUN apk add --update --no-cache --virtual .build-dependencies $PHPIZE_DEPS \
         && pecl install apcu \
         && docker-php-ext-enable apcu \
