@@ -23,3 +23,28 @@ jobs:
       - run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
 
       - run: vendor/bin/phpunit
+
+  # Prod never runs these images, so a broken base-image update would
+  # otherwise only surface on the next local `docker compose build`.
+  docker-build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [dev, test]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --file _docker/php-fpm/Dockerfile --target ${{ matrix.target }} .
+
+  # app.css is committed (prod has no Node), so it has to match what the
+  # locked Tailwind/DaisyUI versions produce from the current templates.
+  css-up-to-date:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts
+      - run: npm run build:css
+      - run: git diff --exit-code --stat assets/styles/app.css
