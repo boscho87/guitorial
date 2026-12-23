@@ -10,6 +10,7 @@
     "node": "^24.0.0",
     "npm": "^11.0.0"
   },
+  "osvVulnerabilityAlerts": true,
   "platformAutomerge": false,
   "automergeStrategy": "squash",
   "packageRules": [
