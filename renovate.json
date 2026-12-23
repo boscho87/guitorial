@@ -6,7 +6,9 @@
   "timezone": "Europe/Zurich",
   "schedule": ["* 0-6 * * 1"],
   "constraints": {
-    "php": "8.3.*"
+    "php": "8.3.*",
+    "node": "^24.0.0",
+    "npm": "^11.0.0"
   },
   "platformAutomerge": false,
   "automergeStrategy": "squash",
