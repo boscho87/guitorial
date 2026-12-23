@@ -1,12 +1,13 @@
 name: Security Audit
 
-# Checks composer.lock against the Packagist security advisories. Runs on
-# every PR (so a vulnerable update can't be merged, Renovate's automerge
-# included) and daily on its own - a new advisory for a package that's
-# already locked shows up without anyone pushing anything, and this still
-# alerts by email when Renovate itself isn't running (e.g. expired token).
+# Checks composer.lock against the Packagist security advisories - daily on
+# its own (a new advisory for an already-locked package shows up without
+# anyone pushing anything, and this still alerts by email when Renovate
+# itself isn't running, e.g. expired token) and after each push to main.
+# Deliberately NOT a PR check: it audits the whole lock file, so with several
+# vulnerable packages every one of Renovate's per-package security PRs would
+# fail on the others' advisories and none could ever be merged.
 on:
-  pull_request:
   push:
     branches: [main]
   schedule:
