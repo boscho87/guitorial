@@ -1,0 +1,30 @@
+name: Security Audit
+
+# Checks composer.lock against the Packagist security advisories. Runs on
+# every PR (so a vulnerable update can't be merged, Renovate's automerge
+# included) and daily on its own - a new advisory for a package that's
+# already locked shows up without anyone pushing anything, and this still
+# alerts by email when Renovate itself isn't running (e.g. expired token).
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+
+jobs:
+  composer-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      # --locked: audits composer.lock directly, no install needed.
+      # Abandoned packages are reported but don't fail the run - that's a
+      # maintenance hint, not a vulnerability.
+      - run: composer audit --locked --abandoned=report
