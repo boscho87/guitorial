@@ -1,3 +1,10 @@
+## [1.33.5](https://github.com/boscho87/guitorial/compare/v1.33.4...v1.33.5) (2026-12-23)
+
+
+### Bug Fixes
+
+* **deps:** update dependency phpoffice/phpspreadsheet to v5.13.0 ([#12](https://github.com/boscho87/guitorial/issues/12)) ([02103c3](https://github.com/boscho87/guitorial/commit/02103c3d64c2a7dad3379554bd838becc63eb45c))
+
 ## [1.33.4](https://github.com/boscho87/guitorial/compare/v1.33.3...v1.33.4) (2026-12-23)
 
 
