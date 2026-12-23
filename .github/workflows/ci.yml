@@ -24,6 +24,58 @@ jobs:
 
       - run: vendor/bin/phpunit
 
+  # Boots the app the way the server's deploy hook does (prod env, no dev
+  # dependencies, migrations, compiled assets) and requests every main page.
+  # Renovate only automerges once this is green.
+  smoke-test:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: guitorial
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, pdo_mysql, gd, zip
+          coverage: none
+
+      # A file rather than job-level env vars: PHP's built-in web server
+      # doesn't pass the environment on to $_SERVER, so the app would boot
+      # as dev from .env (and miss the dev-only bundles). Same as the server,
+      # which keeps this in .env.local too.
+      - run: |
+          cat > .env.local <<'EOF'
+          APP_ENV=prod
+          APP_DEBUG=0
+          APP_SECRET=ci-smoke-test-only
+          DATABASE_URL="mysql://root@127.0.0.1:3306/guitorial?serverVersion=8.0&charset=utf8mb4"
+          EOF
+
+      - run: composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader
+      - run: php bin/console doctrine:migrations:migrate --no-interaction
+      - run: php bin/console asset-map:compile
+
+      # public/index.php as router script: without one, PHP's built-in server
+      # answers paths with a file extension (export.xlsx, sitemap.xml) with
+      # its own 404 instead of passing them to Symfony.
+      - run: php -S 127.0.0.1:8000 -t public public/index.php > server.log 2>&1 &
+
+      - run: bash .github/scripts/smoke-test.sh http://127.0.0.1:8000
+
+      - if: failure()
+        run: |
+          tail -n 100 server.log
+          tail -n 100 var/log/prod.log 2>/dev/null || true
+
   # Prod never runs these images, so a broken base-image update would
   # otherwise only surface on the next local `docker compose build`.
   docker-build:
