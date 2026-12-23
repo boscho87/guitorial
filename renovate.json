@@ -15,6 +15,12 @@
       "minimumReleaseAge": "3 days"
     },
     {
+      "description": "Auch reine Lockfile-Updates von Produktiv-Paketen als fix committen - sonst landen z. B. Symfony-Sicherheits-Patches erst mit dem nächsten Feature-Release auf Prod",
+      "matchManagers": ["composer"],
+      "matchDepTypes": ["require"],
+      "semanticCommitType": "fix"
+    },
+    {
       "description": "Symfony-Pakete gemeinsam in einem PR aktualisieren",
       "matchManagers": ["composer"],
       "matchPackageNames": ["symfony/**"],
