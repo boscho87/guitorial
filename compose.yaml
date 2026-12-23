@@ -1,7 +1,7 @@
 services:
   guitorial-webserver:
     container_name: guitorial-webserver
-    image: 'nginx:alpine'
+    image: 'nginx:alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8'
     restart: unless-stopped
     working_dir: /application
     volumes:
@@ -34,7 +34,7 @@ services:
     restart: unless-stopped
     ports:
       - 9080:3306
-    image: 'mysql:8.0'
+    image: 'mysql:8.0@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b'
     volumes:
       - mysql-data-guitorial:/var/lib/mysql
     environment:
