@@ -1,3 +1,9 @@
+# [1.34.0](https://github.com/boscho87/guitorial/compare/v1.33.6...v1.34.0) (2026-12-23)
+
+### Features
+
+* **mail:** Comeback-Erinnerung nach Übungspause ([#22](https://github.com/boscho87/guitorial/issues/22)) ([40367ba](https://github.com/boscho87/guitorial/commit/40367ba2831e4ac05fede22f77f4f1f61ef9ab54))
+
 ## [1.33.6](https://github.com/boscho87/guitorial/compare/v1.33.5...v1.33.6) (2026-12-23)
 
 
