@@ -52,7 +52,7 @@ EXPOSE 80
 USER www-data
 ENTRYPOINT ["/etc/entrypoint.sh"]
 
-FROM phpdockerio/php:8.5-fpm@sha256:fdf3a69df99bdaa8194bb97aa138c04dcf282f28793fb72f0ecea77e6177fd6e AS dev
+FROM phpdockerio/php:8.5-fpm@sha256:5edf46b4b1819ed1d108be054f3778dca3c932a92e4924eb906f11e68e1439c9 AS dev
 WORKDIR /application
 
 ARG USER_ID=1000
